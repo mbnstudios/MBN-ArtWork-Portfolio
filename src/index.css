@@ -10,3 +10,8 @@ body {
   margin: 0;
   font-family: 'Tajawal', sans-serif;
 }
+@keyframes shimmer {
+  100% {
+    transform: translateX(300%);
+  }
+}

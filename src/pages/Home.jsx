@@ -93,7 +93,8 @@ export default function Home() {
     setCategoryImages(covers);
     setLoadingCover(false);
   }
-    const cards = [
+
+  const cards = [
     {
       id: "basic",
       title: t.categories.basic,
@@ -114,7 +115,6 @@ export default function Home() {
   return (
     <div className="bg-black text-white">
 
-      {/* Hero */}
       <section
         className="relative min-h-screen pt-24 md:pt-0 flex items-center justify-center overflow-hidden"
         style={{
@@ -155,12 +155,18 @@ export default function Home() {
 
           <div className="flex flex-col sm:flex-row justify-center gap-4 mt-12">
 
-            <a
-              href="#portfolio"
+            <button
+              onClick={() => {
+                document
+                  .getElementById("portfolio")
+                  ?.scrollIntoView({
+                    behavior: "smooth",
+                  });
+              }}
               className="px-8 py-4 rounded-full bg-blue-600 hover:bg-blue-500 duration-300 font-bold text-base md:text-lg"
             >
               Explore Portfolio
-            </a>
+            </button>
 
             <Link
               to="/about"
@@ -178,10 +184,7 @@ export default function Home() {
         </div>
 
       </section>
-
-      {/* Portfolio */}
-
-      <section
+            <section
         id="portfolio"
         className="max-w-7xl mx-auto px-6 py-24"
       >
@@ -221,7 +224,6 @@ export default function Home() {
                 ) : (
 
                   <>
-
                     <img
                       src={card.image}
                       alt={card.title}
@@ -231,7 +233,6 @@ export default function Home() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
 
                     <div className="absolute inset-0 bg-blue-600/0 group-hover:bg-blue-600/15 transition duration-500" />
-
                   </>
 
                 )}

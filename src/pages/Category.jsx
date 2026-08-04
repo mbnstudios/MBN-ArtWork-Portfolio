@@ -47,35 +47,64 @@ export default function Category() {
             .from(BUCKET_NAME)
             .getPublicUrl(`${folder}/${file.name}`);
 
-          if (!map[key]) map[key] = {};
+          if (!map[key]) {
+            map[key] = {};
+          }
 
           map[key][type] = url.publicUrl;
         });
 
-        setPairs(
-          Object.keys(map)
-            .map((key) => ({
-              id: key,
-              ...map[key],
-            }))
-            .filter((item) => item.before && item.after)
+        const result = Object.keys(map)
+          .map((key) => ({
+            id: key,
+            ...map[key],
+          }))
+          .filter((item) => item.before && item.after);
+
+        result.sort((a, b) =>
+          a.id.localeCompare(b.id, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          })
         );
+
+        setPairs(result);
       } else {
         const { data: dirs } = await supabase.storage
           .from(BUCKET_NAME)
           .list(folder);
 
+        if (!dirs) {
+          setAlbums([]);
+          setLoading(false);
+          return;
+        }
+
+        dirs.sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, {
+            numeric: true,
+            sensitivity: "base",
+          })
+        );
+
         const result = [];
 
-        if (dirs) {
-          for (const dir of dirs) {
-            let cover = "";
+        for (const dir of dirs) {
+          let cover = "";
 
-            const { data: files } = await supabase.storage
-              .from(BUCKET_NAME)
-              .list(`${folder}/${dir.name}`);
+          const { data: files } = await supabase.storage
+            .from(BUCKET_NAME)
+            .list(`${folder}/${dir.name}`);
 
-            const firstImage = files?.find((file) =>
+          if (files) {
+            files.sort((a, b) =>
+              a.name.localeCompare(b.name, undefined, {
+                numeric: true,
+                sensitivity: "base",
+              })
+            );
+
+            const firstImage = files.find((file) =>
               /\.(jpg|jpeg|png|webp)$/i.test(file.name)
             );
 
@@ -88,31 +117,30 @@ export default function Category() {
 
               cover = url.publicUrl;
             }
-
-            result.push({
-              name: dir.name,
-              cover,
-            });
           }
+
+          result.push({
+            name: dir.name,
+            cover,
+          });
         }
 
         setAlbums(result);
       }
-    } catch (err) {
-      console.log(err);
+    } catch (error) {
+      console.error(error);
     }
 
     setLoading(false);
   }
-
-  return (
+    return (
     <div
       dir={lang === "ar" ? "rtl" : "ltr"}
       className="max-w-7xl mx-auto px-6 py-10"
     >
       <button
         onClick={() => navigate(-1)}
-        className="flex items-center gap-2 mb-10 text-zinc-400 hover:text-white"
+        className="flex items-center gap-2 mb-10 text-zinc-400 hover:text-white transition"
       >
         <ArrowLeft
           size={20}
@@ -126,44 +154,73 @@ export default function Category() {
       </h1>
 
       {loading ? (
-        <div className="text-center py-20 text-xl">
-          Loading...
+        <div className="flex justify-center items-center py-20">
+          <div className="w-12 h-12 rounded-full border-4 border-blue-500 border-t-transparent animate-spin"></div>
         </div>
       ) : catId === "beforeafter" ? (
+
         <div className="grid lg:grid-cols-2 gap-8">
+
           {pairs.map((pair) => (
+
             <BeforeAfterSlider
               key={pair.id}
               before={pair.before}
               after={pair.after}
             />
+
           ))}
+
         </div>
+
       ) : (
+
         <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+
           {albums.map((album) => (
+
             <Link
               key={album.name}
               to={`/album/${catId}/${album.name}`}
-              className="group overflow-hidden rounded-3xl bg-zinc-900 border border-zinc-800 hover:border-blue-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-500/20 duration-500"
+              className="group overflow-hidden rounded-3xl bg-zinc-900 border border-zinc-800 hover:border-blue-500 hover:-translate-y-2 hover:shadow-2xl hover:shadow-blue-500/20 transition-all duration-500"
             >
-              <div className="overflow-hidden h-72">
-                <img
-                  src={album.cover}
-                  alt={album.name}
-                  className="w-full h-full object-cover duration-700 group-hover:scale-110"
-                />
+
+              <div className="overflow-hidden h-72 bg-zinc-800">
+
+                {album.cover ? (
+
+                  <img
+                    src={album.cover}
+                    alt={album.name}
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+
+                ) : (
+
+                  <div className="w-full h-full flex items-center justify-center text-zinc-500">
+                    No Image
+                  </div>
+
+                )}
+
               </div>
 
               <div className="p-6">
+
                 <h2 className="text-2xl font-bold text-center">
                   {album.name}
                 </h2>
+
               </div>
+
             </Link>
+
           ))}
+
         </div>
+
       )}
+
     </div>
   );
 }
