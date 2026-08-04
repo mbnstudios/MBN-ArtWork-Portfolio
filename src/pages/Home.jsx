@@ -42,8 +42,8 @@ export default function Home() {
             .from(BUCKET_NAME)
             .list(folder);
 
-          const image = files?.find((f) =>
-            /\.(jpg|jpeg|png|webp)$/i.test(f.name)
+          const image = files?.find((file) =>
+            /\.(jpg|jpeg|png|webp)$/i.test(file.name)
           );
 
           if (image) {
@@ -82,19 +82,18 @@ export default function Home() {
               `${folder}/${album.name}/${firstImage.name}`
             );
 
-            covers[key] = data.publicUrl;
-            break;
+          covers[key] = data.publicUrl;
+          break;
         }
-      } catch (err) {
-        console.log(err);
+      } catch (error) {
+        console.error(error);
       }
     }
 
     setCategoryImages(covers);
     setLoadingCover(false);
   }
-
-  const cards = [
+    const cards = [
     {
       id: "basic",
       title: t.categories.basic,
@@ -115,8 +114,9 @@ export default function Home() {
   return (
     <div className="bg-black text-white">
 
+      {/* Hero */}
       <section
-        className="relative min-h-screen flex items-center justify-center overflow-hidden"
+        className="relative min-h-screen pt-24 md:pt-0 flex items-center justify-center overflow-hidden"
         style={{
           backgroundImage: `url(${heroImage})`,
           backgroundSize: "cover",
@@ -126,18 +126,18 @@ export default function Home() {
 
         <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/60 to-black" />
 
-        <div className="relative z-10 max-w-6xl mx-auto px-6 text-center">
+        <div className="relative z-10 max-w-6xl mx-auto px-6 text-center py-10 md:py-0">
 
-          <p className="uppercase tracking-[12px] text-blue-400 font-bold">
+          <p className="uppercase tracking-[6px] md:tracking-[12px] text-blue-400 font-bold text-sm md:text-base">
             PROFESSIONAL PHOTO EDITOR
           </p>
 
-          <h1 className="mt-8 text-7xl md:text-9xl font-black leading-none">
+          <h1 className="mt-6 md:mt-8 text-5xl sm:text-6xl md:text-8xl lg:text-9xl font-black leading-none">
             MBN ArtWork
           </h1>
 
           <h2
-            className="mt-5 text-4xl md:text-5xl italic font-light"
+            className="mt-4 md:mt-5 text-2xl sm:text-3xl md:text-5xl italic font-light"
             style={{
               fontFamily: "'Cormorant Garamond', serif",
             }}
@@ -145,26 +145,26 @@ export default function Home() {
             Mina Barsoum
           </h2>
 
-          <div className="w-28 h-1 rounded-full bg-blue-500 mx-auto mt-8"></div>
+          <div className="w-28 h-1 rounded-full bg-blue-500 mx-auto mt-8" />
 
-          <p className="mt-10 text-xl text-zinc-300 leading-10 max-w-4xl mx-auto">
+          <p className="mt-8 text-base md:text-xl text-zinc-300 leading-8 md:leading-10 max-w-4xl mx-auto px-2">
             Professional Photo Editing Portfolio specialized in
             High-End Retouching, Beauty Editing,
             Commercial Editing and Before & After.
           </p>
 
-          <div className="flex flex-wrap justify-center gap-5 mt-14">
+          <div className="flex flex-col sm:flex-row justify-center gap-4 mt-12">
 
             <a
               href="#portfolio"
-              className="px-10 py-5 rounded-full bg-blue-600 hover:bg-blue-500 duration-300 font-bold text-lg"
+              className="px-8 py-4 rounded-full bg-blue-600 hover:bg-blue-500 duration-300 font-bold text-base md:text-lg"
             >
               Explore Portfolio
             </a>
 
             <Link
               to="/about"
-              className="px-10 py-5 rounded-full border border-white/20 hover:border-blue-500 hover:bg-blue-500/10 duration-300 font-bold text-lg"
+              className="px-8 py-4 rounded-full border border-white/20 hover:border-blue-500 hover:bg-blue-500/10 duration-300 font-bold text-base md:text-lg"
             >
               About Me
             </Link>
@@ -179,9 +179,11 @@ export default function Home() {
 
       </section>
 
+      {/* Portfolio */}
+
       <section
         id="portfolio"
-        className="max-w-7xl mx-auto px-6 py-28"
+        className="max-w-7xl mx-auto px-6 py-24"
       >
 
         <div className="text-center mb-20">
@@ -190,29 +192,36 @@ export default function Home() {
             MY WORK
           </p>
 
-          <h2 className="text-5xl font-black mt-5">
+          <h2 className="text-4xl md:text-5xl font-black mt-5">
             Portfolio Categories
           </h2>
 
-          <p className="text-zinc-400 mt-6 text-lg">
+          <p className="text-zinc-400 mt-6 text-base md:text-lg">
             Explore my professional editing collections.
           </p>
 
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-10">
-                    {cards.map((card) => (
+        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-10">
+
+          {cards.map((card) => (
+
             <Link
               key={card.id}
               to={`/category/${card.id}`}
               className="group relative overflow-hidden rounded-[32px] bg-zinc-900 border border-zinc-800 hover:border-blue-500 transition-all duration-500 hover:-translate-y-3 hover:shadow-[0_20px_60px_rgba(59,130,246,.25)]"
             >
-              <div className="relative h-[520px] overflow-hidden">
+
+              <div className="relative h-[420px] md:h-[520px] overflow-hidden">
 
                 {loadingCover || !card.image ? (
+
                   <div className="w-full h-full animate-pulse bg-zinc-800" />
+
                 ) : (
+
                   <>
+
                     <img
                       src={card.image}
                       alt={card.title}
@@ -222,13 +231,17 @@ export default function Home() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
 
                     <div className="absolute inset-0 bg-blue-600/0 group-hover:bg-blue-600/15 transition duration-500" />
+
                   </>
+
                 )}
 
                 <div className="absolute top-6 left-6">
+
                   <span className="px-4 py-2 rounded-full bg-blue-600/90 backdrop-blur text-sm font-bold">
                     Collection
                   </span>
+
                 </div>
 
               </div>
@@ -240,7 +253,7 @@ export default function Home() {
                   className="text-blue-400 mb-5"
                 />
 
-                <h3 className="text-4xl font-black">
+                <h3 className="text-3xl md:text-4xl font-black">
                   {card.title}
                 </h3>
 
@@ -255,7 +268,9 @@ export default function Home() {
                   </span>
 
                   <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center group-hover:translate-x-2 transition duration-300">
+
                     <ArrowRight size={22} />
+
                   </div>
 
                 </div>
@@ -263,6 +278,7 @@ export default function Home() {
               </div>
 
             </Link>
+
           ))}
 
         </div>
